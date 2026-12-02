@@ -134,7 +134,7 @@ def check_redirect_chain(url: str, timeout: float = 8.0) -> list:
     except urllib.error.URLError as exc:
         if isinstance(exc.reason, ssl.SSLCertVerificationError):
             return [describe_verification_error(exc.reason, check=CHECK)]
-        return [Finding(CHECK, "warning", f"Impossible de suivre le lien ({exc.reason}).")]
+        return [Finding(CHECK, "warning", f"Impossible de suivre le lien ({exc.reason}).", inconclusive=True)]
     except OSError as exc:
-        return [Finding(CHECK, "warning", f"Impossible de suivre le lien ({exc}).")]
+        return [Finding(CHECK, "warning", f"Impossible de suivre le lien ({exc}).", inconclusive=True)]
     return [analyze_redirect_chain(chain, problem)]

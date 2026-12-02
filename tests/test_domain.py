@@ -118,6 +118,15 @@ def test_check_network_error_is_warning_not_failure():
     with patch.object(domain_check, "_get_json", side_effect=urllib.error.URLError("hors ligne")):
         result = check_domain_age("example.com")
     assert result[0].status == "warning"
+    assert result[0].inconclusive
+
+
+def test_unknown_creation_date_is_inconclusive():
+    assert analyze_domain_age(None, now=NOW).inconclusive
+
+
+def test_known_creation_date_is_conclusive():
+    assert not analyze_domain_age(days_ago(5), now=NOW).inconclusive
 
 
 def test_check_extension_without_rdap():

@@ -12,6 +12,9 @@ from .utils import get_hostname
 CHECK = "Résolution DNS"
 MAX_SHOWN = 4  # nombre maximum d'adresses affichées dans le rapport
 
+# Nom réservé par l'IANA pour les exemples : il se résout toujours si Internet fonctionne.
+CONTROL_HOST = "example.com"
+
 
 def analyze_addresses(addresses: list) -> Finding:
     """Analyse la liste d'adresses IP obtenues pour un nom de domaine.
@@ -37,6 +40,19 @@ def analyze_addresses(addresses: list) -> Finding:
     return Finding(CHECK, "ok", f"Le nom pointe vers {len(parsed)} adresse(s) IP : {shown}.")
 
 
+def _dns_is_working() -> bool:
+    """Vrai si un nom qui existe sûrement se résout.
+
+    Sert à distinguer « ce domaine n'existe pas » de « je n'ai pas de connexion » :
+    sans cette précaution, une coupure réseau ferait croire que tous les sites sont faux.
+    """
+    try:
+        socket.getaddrinfo(CONTROL_HOST, None, proto=socket.IPPROTO_TCP)
+        return True
+    except OSError:
+        return False
+
+
 def check_dns(url: str) -> list:
     """Interroge le DNS pour le nom de domaine du site."""
     host = get_hostname(url)
@@ -50,7 +66,7 @@ def check_dns(url: str) -> list:
     try:
         infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
-        if exc.errno == socket.EAI_NONAME:
+        if exc.errno == socket.EAI_NONAME and _dns_is_working():
             return [Finding(
                 CHECK, "fail",
                 "Ce nom de domaine n'existe pas (aucune adresse trouvée).",
@@ -58,11 +74,12 @@ def check_dns(url: str) -> list:
             )]
         return [Finding(
             CHECK, "warning",
-            "Résolution DNS impossible (erreur temporaire ou DNS indisponible).",
+            "Résolution DNS impossible (erreur temporaire, DNS indisponible ou pas de connexion).",
             "Vérifier la connexion Internet et réessayer.",
+            inconclusive=True,
         )]
     except (UnicodeError, OSError):
-        return [Finding(CHECK, "warning", "Nom de domaine invalide ou illisible.")]
+        return [Finding(CHECK, "warning", "Nom de domaine invalide ou illisible.", inconclusive=True)]
 
     addresses = sorted({info[4][0].split("%")[0] for info in infos})
     return [analyze_addresses(addresses)]

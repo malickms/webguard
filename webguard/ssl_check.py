@@ -28,6 +28,7 @@ def describe_verification_error(exc: ssl.SSLCertVerificationError, check: str = 
             "Soit le serveur envoie une chaîne de certificats incomplète, soit votre "
             "ordinateur ou réseau ne reconnaît pas l'autorité (antivirus, proxy, magasin "
             "de certificats Windows). Comparez avec un navigateur et essayez : pip install certifi",
+            inconclusive=True,
         )
     return Finding(
         check, "fail",
@@ -92,7 +93,8 @@ def check_ssl(hostname: str, port: int = 443, timeout: float = 5.0) -> list:
     except ssl.SSLCertVerificationError as exc:
         return [describe_verification_error(exc)]
     except (socket.timeout, TimeoutError):
-        return [Finding("Connexion HTTPS", "warning", "Délai dépassé lors de la connexion HTTPS.")]
+        return [Finding("Connexion HTTPS", "warning", "Délai dépassé lors de la connexion HTTPS.",
+                        inconclusive=True)]
     except (ssl.SSLError, OSError) as exc:
         return [Finding(
             "Connexion HTTPS", "fail",

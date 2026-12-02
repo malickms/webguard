@@ -144,6 +144,7 @@ def check_https_redirect(url: str, timeout: float = 8.0) -> list:
             "Redirection HTTP -> HTTPS", "warning",
             "Impossible de vérifier la redirection (site injoignable en HTTP).",
             "Vérifier la connexion Internet et réessayer.",
+            inconclusive=True,
         )]
 
     location = headers.get("Location", "")

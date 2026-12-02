@@ -121,7 +121,9 @@ def test_route_is_shown_in_message():
 
 def test_network_error_is_only_a_warning():
     with patch.object(redirect_chain, "follow_redirects", side_effect=urllib.error.URLError("hors ligne")):
-        assert check_redirect_chain("a.com")[0].status == "warning"
+        finding = check_redirect_chain("a.com")[0]
+    assert finding.status == "warning"
+    assert finding.inconclusive
 
 
 def test_check_adds_https_when_missing():

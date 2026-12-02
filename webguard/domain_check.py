@@ -86,6 +86,7 @@ def analyze_domain_age(created, now=None) -> Finding:
             CHECK, "warning",
             "Date de création introuvable dans le registre.",
             "Certaines extensions ne publient pas cette information.",
+            inconclusive=True,
         )
     now = now or datetime.now(timezone.utc)
     days = (now - created).days
@@ -145,6 +146,7 @@ def check_domain_age(url: str, timeout: float = 8.0) -> list:
                     CHECK, "warning",
                     "Cette extension de domaine n'a pas de service RDAP public.",
                     "Impossible d'estimer l'âge du domaine automatiquement.",
+                    inconclusive=True,
                 )]
             try:
                 data = _get_json(f"{server}domain/{domain}", timeout)
@@ -158,6 +160,7 @@ def check_domain_age(url: str, timeout: float = 8.0) -> list:
             CHECK, "warning",
             f"Impossible de consulter le registre ({exc.__class__.__name__}).",
             "Vérifier la connexion Internet et réessayer.",
+            inconclusive=True,
         )]
 
-    return [Finding(CHECK, "warning", "Domaine introuvable dans le registre RDAP.")]
+    return [Finding(CHECK, "warning", "Domaine introuvable dans le registre RDAP.", inconclusive=True)]

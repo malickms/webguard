@@ -32,6 +32,15 @@ def fake_infos(*addresses):
     return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, 0)) for a in addresses]
 
 
+def resolver_where_only_control_host_works(error):
+    """Simule un DNS qui fonctionne pour example.com mais échoue pour les autres noms."""
+    def fake(host, *args, **kwargs):
+        if host == dns_check.CONTROL_HOST:
+            return fake_infos("93.184.216.34")
+        raise error
+    return fake
+
+
 def test_check_dns_success():
     with patch.object(dns_check.socket, "getaddrinfo", return_value=fake_infos("93.184.216.34")):
         assert check_dns("example.com")[0].status == "ok"
@@ -39,14 +48,27 @@ def test_check_dns_success():
 
 def test_check_dns_unknown_domain_fails():
     error = socket.gaierror(socket.EAI_NONAME, "inconnu")
+    with patch.object(dns_check.socket, "getaddrinfo", resolver_where_only_control_host_works(error)):
+        finding = check_dns("domaine-inexistant.test")[0]
+    assert finding.status == "fail"
+    assert not finding.inconclusive
+
+
+def test_check_dns_without_internet_is_inconclusive_not_a_failure():
+    # Même le nom de contrôle échoue : on n'a pas Internet, le domaine n'est pas en cause.
+    error = socket.gaierror(socket.EAI_NONAME, "inconnu")
     with patch.object(dns_check.socket, "getaddrinfo", side_effect=error):
-        assert check_dns("domaine-inexistant.test")[0].status == "fail"
+        finding = check_dns("example.org")[0]
+    assert finding.status == "warning"
+    assert finding.inconclusive
 
 
-def test_check_dns_temporary_error_is_only_a_warning():
+def test_check_dns_temporary_error_is_inconclusive():
     error = socket.gaierror(socket.EAI_AGAIN, "erreur temporaire")
     with patch.object(dns_check.socket, "getaddrinfo", side_effect=error):
-        assert check_dns("example.com")[0].status == "warning"
+        finding = check_dns("example.com")[0]
+    assert finding.status == "warning"
+    assert finding.inconclusive
 
 
 def test_check_dns_ip_address_has_nothing_to_resolve():

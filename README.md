@@ -18,7 +18,8 @@ Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usa
 - [x] Âge du domaine (via RDAP, le successeur du WHOIS)
 - [x] Résolution DNS (le nom existe-t-il, vers quelles adresses pointe-t-il ?)
 - [x] Chaîne de redirections (où mène réellement un lien ?)
-- [ ] Score de risque et détection de typosquatting
+- [x] Détection d'imitation de marques (typosquatting) et d'adresses suspectes
+- [x] Score de risque de fraude de 0 à 100, avec les raisons détaillées
 - [ ] Rapport HTML/PDF en français
 - [ ] Interface web (Flask)
 
@@ -61,6 +62,27 @@ Résumé : 5 OK, 3 avertissement(s), 0 échec(s)
 ```
 
 Code de retour : `0` si aucun échec, `1` si au moins un échec, `2` en cas d'erreur d'utilisation.
+
+## Comment est calculé le score de risque
+
+Chaque vérification rapporte des points quand elle détecte un indice (avertissement ou échec),
+puis le total est plafonné à 100. Niveau : moins de 20 faible, de 20 à 49 moyen, 50 et plus élevé.
+
+| Indice | Avertissement | Échec |
+|---|---|---|
+| Imitation d'une marque connue | 20 | 40 |
+| Domaine récent (moins de 6 mois / moins de 30 jours) | 15 | 35 |
+| Nom de domaine qui n'existe pas | 5 | 30 |
+| Redirections vers un autre site, boucle, trop d'étapes | 10 | 25 |
+| Adresse inhabituelle (« @ », xn--, nombreux tirets) | 15 | 15 |
+| Certificat expiré ou invalide | 0 | 15 |
+
+Les en-têtes de sécurité manquants ne comptent pas : ils mesurent la qualité technique d'un site,
+pas le risque d'arnaque. Les poids sont des choix d'ajustement, à affiner avec des cas réels.
+
+**Limites** : la liste de marques connues est courte (`KNOWN_DOMAINS` dans `lookalike.py`) et
+les règles peuvent produire de fausses alertes (par exemple un site légitime au nom proche d'une
+marque). Le score aide à décider, il ne remplace pas le jugement.
 
 ## Tests
 

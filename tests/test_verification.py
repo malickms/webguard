@@ -17,12 +17,14 @@ def make_error(code, message):
 def test_unknown_local_issuer_is_inconclusive_warning():
     finding = describe_verification_error(make_error(20, "unable to get local issuer certificate"))
     assert finding.status == "warning"
+    assert finding.inconclusive
     assert "certifi" in finding.advice
 
 
 def test_expired_certificate_is_failure():
     finding = describe_verification_error(make_error(10, "certificate has expired"))
     assert finding.status == "fail"
+    assert not finding.inconclusive
 
 
 def test_hostname_mismatch_is_failure():

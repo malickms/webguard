@@ -12,12 +12,13 @@ from . import __version__
 from .dns_check import check_dns
 from .domain_check import check_domain_age
 from .headers_check import check_headers, check_https_redirect
+from .lookalike import check_lookalike
 from .redirect_chain import check_redirect_chain
+from .risk_score import compute_risk
 from .ssl_check import check_ssl
 from .utils import get_hostname
 
 ICONS = {"ok": "[OK]  ", "warning": "[ATTN]", "fail": "[FAIL]"}
-SCORE_WEIGHT = {"ok": 0, "warning": 1, "fail": 3}
 
 
 def run_all_checks(url: str) -> list:
@@ -25,6 +26,7 @@ def run_all_checks(url: str) -> list:
     host = get_hostname(url)
     findings = []
     findings += check_dns(url)
+    findings += check_lookalike(url)
     findings += check_redirect_chain(url)
     findings += check_https_redirect(url)
     findings += check_ssl(host)
@@ -33,7 +35,7 @@ def run_all_checks(url: str) -> list:
     return findings
 
 
-def format_report(url: str, findings: list) -> str:
+def format_report(url: str, findings: list, risk) -> str:
     lines = [f"Rapport WebGuard pour : {get_hostname(url)}", "=" * 50]
     for f in findings:
         lines.append(f"{ICONS[f.status]} {f.check} : {f.message}")
@@ -44,7 +46,14 @@ def format_report(url: str, findings: list) -> str:
     lines.append(
         f"Résumé : {counts['ok']} OK, {counts['warning']} avertissement(s), {counts['fail']} échec(s)"
     )
-    lines.append("Rappel : analyse passive, à utiliser uniquement sur des sites dont vous avez l'autorisation.")
+    lines.append(f"Score de risque de fraude (indicatif) : {risk.score}/100, niveau {risk.level}")
+    for points, message in risk.reasons:
+        lines.append(f"  [+{points}] {message}")
+    if risk.unverified:
+        lines.append(f"Attention : {risk.unverified} vérification(s) n'ont pas pu aboutir "
+                     "(réseau, registre injoignable...) : le score peut être sous-estimé.")
+    lines.append("Rappel : un score est un indice, pas une preuve. Analyse passive, à utiliser")
+    lines.append("uniquement sur des sites dont vous avez l'autorisation.")
     return "\n".join(lines)
 
 
@@ -53,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="webguard",
         description="Analyse passive de la sécurité d'un site web (usage pédagogique).",
     )
-    parser.add_argument("url", help="Site à analyser, ex. example.com")
+    parser.add_argument("url", help="Site ou lien à analyser, ex. example.com")
     parser.add_argument("--json", action="store_true", help="Sortie au format JSON")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -67,10 +76,16 @@ def main(argv=None) -> int:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 2
 
+    risk = compute_risk(findings)
     if args.json:
-        print(json.dumps([f.to_dict() for f in findings], ensure_ascii=False, indent=2))
+        data = {
+            "url": args.url,
+            "findings": [f.to_dict() for f in findings],
+            "risk": risk.to_dict(),
+        }
+        print(json.dumps(data, ensure_ascii=False, indent=2))
     else:
-        print(format_report(args.url, findings))
+        print(format_report(args.url, findings, risk))
     return 1 if any(f.status == "fail" for f in findings) else 0
 
 
