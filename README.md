@@ -16,7 +16,8 @@ Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usa
 - [x] Attributs de sécurité des cookies
 - [x] Interface en ligne de commande, sortie texte ou JSON
 - [x] Âge du domaine (via RDAP, le successeur du WHOIS)
-- [ ] DNS et chaîne de redirections
+- [x] Résolution DNS (le nom existe-t-il, vers quelles adresses pointe-t-il ?)
+- [x] Chaîne de redirections (où mène réellement un lien ?)
 - [ ] Score de risque et détection de typosquatting
 - [ ] Rapport HTML/PDF en français
 - [ ] Interface web (Flask)
