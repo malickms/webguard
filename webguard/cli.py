@@ -9,8 +9,10 @@ import json
 import sys
 
 from . import __version__
+from .dns_check import check_dns
 from .domain_check import check_domain_age
 from .headers_check import check_headers, check_https_redirect
+from .redirect_chain import check_redirect_chain
 from .ssl_check import check_ssl
 from .utils import get_hostname
 
@@ -22,6 +24,8 @@ def run_all_checks(url: str) -> list:
     """Exécute toutes les vérifications disponibles."""
     host = get_hostname(url)
     findings = []
+    findings += check_dns(url)
+    findings += check_redirect_chain(url)
     findings += check_https_redirect(url)
     findings += check_ssl(host)
     findings += check_headers(url)
