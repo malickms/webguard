@@ -9,6 +9,7 @@ import json
 import sys
 
 from . import __version__
+from .domain_check import check_domain_age
 from .headers_check import check_headers, check_https_redirect
 from .ssl_check import check_ssl
 from .utils import get_hostname
@@ -24,6 +25,7 @@ def run_all_checks(url: str) -> list:
     findings += check_https_redirect(url)
     findings += check_ssl(host)
     findings += check_headers(url)
+    findings += check_domain_age(url)
     return findings
 
 
