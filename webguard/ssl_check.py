@@ -95,11 +95,25 @@ def check_ssl(hostname: str, port: int = 443, timeout: float = 5.0) -> list:
     except (socket.timeout, TimeoutError):
         return [Finding("Connexion HTTPS", "warning", "Délai dépassé lors de la connexion HTTPS.",
                         inconclusive=True)]
-    except (ssl.SSLError, OSError) as exc:
+    except ssl.SSLError as exc:
         return [Finding(
             "Connexion HTTPS", "fail",
-            f"Impossible d'établir une connexion HTTPS ({exc.__class__.__name__}).",
+            f"Impossible d'établir une connexion HTTPS sécurisée ({exc.__class__.__name__}).",
             "Vérifier que le site propose bien HTTPS sur le port 443.",
+        )]
+    except ConnectionRefusedError:
+        return [Finding(
+            "Connexion HTTPS", "fail",
+            "Le site refuse les connexions HTTPS (port 443 fermé).",
+            "Activer HTTPS sur le serveur.",
+        )]
+    except OSError:
+        # Réseau coupé, serveur injoignable... : on ne peut rien conclure sur le site.
+        return [Finding(
+            "Connexion HTTPS", "warning",
+            "Connexion HTTPS impossible (réseau ou serveur injoignable).",
+            "Vérifier la connexion Internet et réessayer.",
+            inconclusive=True,
         )]
 
     findings = analyze_certificate(cert)

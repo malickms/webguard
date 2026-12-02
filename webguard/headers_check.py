@@ -118,9 +118,11 @@ def check_headers(url: str, timeout: float = 8.0) -> list:
             finding = describe_verification_error(exc.reason, check="En-têtes HTTP")
             finding.message = "Analyse impossible : " + finding.message
             return [finding]
-        return [Finding("En-têtes HTTP", "fail", f"Impossible de récupérer la page ({exc.reason}).")]
+        return [Finding("En-têtes HTTP", "warning", f"Impossible de récupérer la page ({exc.reason}).",
+                        inconclusive=True)]
     except OSError as exc:
-        return [Finding("En-têtes HTTP", "fail", f"Impossible de récupérer la page ({exc}).")]
+        return [Finding("En-têtes HTTP", "warning", f"Impossible de récupérer la page ({exc}).",
+                        inconclusive=True)]
 
     findings = analyze_headers(dict(headers.items()))
     findings += analyze_cookies(headers.get_all("Set-Cookie") or [])

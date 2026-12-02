@@ -19,6 +19,7 @@ from .ssl_check import check_ssl
 from .utils import get_hostname
 
 ICONS = {"ok": "[OK]  ", "warning": "[ATTN]", "fail": "[FAIL]"}
+INCONCLUSIVE_ICON = "[?]   "  # la vérification n'a pas pu aboutir
 
 
 def run_all_checks(url: str) -> list:
@@ -38,14 +39,19 @@ def run_all_checks(url: str) -> list:
 def format_report(url: str, findings: list, risk) -> str:
     lines = [f"Rapport WebGuard pour : {get_hostname(url)}", "=" * 50]
     for f in findings:
-        lines.append(f"{ICONS[f.status]} {f.check} : {f.message}")
+        icon = INCONCLUSIVE_ICON if f.inconclusive else ICONS[f.status]
+        lines.append(f"{icon} {f.check} : {f.message}")
         if f.advice and f.status != "ok":
             lines.append(f"         -> Conseil : {f.advice}")
-    counts = {s: sum(1 for f in findings if f.status == s) for s in ICONS}
+    conclusive = [f for f in findings if not f.inconclusive]
+    counts = {s: sum(1 for f in conclusive if f.status == s) for s in ICONS}
+    unverified = len(findings) - len(conclusive)
     lines.append("=" * 50)
-    lines.append(
-        f"Résumé : {counts['ok']} OK, {counts['warning']} avertissement(s), {counts['fail']} échec(s)"
-    )
+    summary = (f"Résumé : {counts['ok']} OK, {counts['warning']} avertissement(s), "
+               f"{counts['fail']} échec(s)")
+    if unverified:
+        summary += f", {unverified} non concluant(s) [?]"
+    lines.append(summary)
     lines.append(f"Score de risque de fraude (indicatif) : {risk.score}/100, niveau {risk.level}")
     for points, message in risk.reasons:
         lines.append(f"  [+{points}] {message}")
@@ -86,7 +92,7 @@ def main(argv=None) -> int:
         print(json.dumps(data, ensure_ascii=False, indent=2))
     else:
         print(format_report(args.url, findings, risk))
-    return 1 if any(f.status == "fail" for f in findings) else 0
+    return 1 if any(f.status == "fail" and not f.inconclusive for f in findings) else 0
 
 
 if __name__ == "__main__":
