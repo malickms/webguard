@@ -20,7 +20,7 @@ Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usa
 - [x] Chaîne de redirections (où mène réellement un lien ?)
 - [x] Détection d'imitation de marques (typosquatting) et d'adresses suspectes
 - [x] Score de risque de fraude de 0 à 100, avec les raisons détaillées
-- [ ] Rapport HTML/PDF en français
+- [x] Rapport HTML en français (autonome, imprimable, avec modes audit et anti-arnaque)
 - [ ] Interface web (Flask)
 
 ## Installation
@@ -46,6 +46,8 @@ Windows ne connaît pas toujours toutes les autorités de certification.
 ```bash
 python -m webguard example.com
 python -m webguard example.com --json
+python -m webguard example.com --html rapport.html
+python -m webguard example.com --mode audit --html audit.html
 ```
 
 Exemple de sortie :
@@ -60,6 +62,16 @@ Rapport WebGuard pour : example.com
 ==================================================
 Résumé : 5 OK, 3 avertissement(s), 0 échec(s)
 ```
+
+### Les deux modes
+
+- `--mode arnaque` (par défaut) : « ce site est-il fiable ? » Toutes les vérifications, y compris
+  l'imitation de marques et l'âge du domaine, avec un score de risque de fraude.
+- `--mode audit` : « ce site est-il bien sécurisé ? » Les vérifications de sécurité seulement, sans
+  score de fraude. Prévu pour un rapport destiné à un commerçant (avec son autorisation).
+
+`--html fichier.html` crée en plus un rapport lisible par un non-spécialiste : à ouvrir dans un
+navigateur, à imprimer ou à enregistrer en PDF (menu Imprimer du navigateur).
 
 Code de retour : `0` si aucun échec, `1` si au moins un échec, `2` en cas d'erreur d'utilisation.
 
@@ -97,7 +109,8 @@ Les tests n'ont pas besoin d'Internet : la logique d'analyse est séparée de la
 ```
 webguard/
 ├── webguard/
-│   ├── cli.py            # ligne de commande et rapport texte
+│   ├── cli.py            # ligne de commande, rapport texte, modes
+│   ├── report.py         # rapport HTML en français
 │   ├── ssl_check.py      # certificat et version TLS
 │   ├── headers_check.py  # en-têtes, cookies, redirection HTTPS
 │   ├── models.py         # classe Finding (résultat d'une vérification)
@@ -107,11 +120,9 @@ webguard/
 
 ## Feuille de route
 
-1. WHOIS / DNS et âge du domaine
-2. Détection de typosquatting et score de risque
-3. Rapport HTML/PDF en français pour les commerçants
-4. Interface web Flask
-5. Version anglaise de l'interface et du rapport
+1. Interface web Flask (coller un lien, voir le rapport dans le navigateur)
+2. Version anglaise de l'interface et du rapport
+3. Agrandir la liste de marques surveillées et affiner les poids du score avec des cas réels
 
 ## Licence
 

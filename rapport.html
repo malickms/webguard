@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyse de fiabilité d'un site : paypa1.com</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--text:#1c2430;--muted:#5b6675;--line:#dde2e8;
+--ok:#1a7f4b;--ok-bg:#e3f4ea;--warn:#8a5a00;--warn-bg:#fdf0d5;
+--fail:#b3261e;--fail-bg:#fbe4e2;--unknown:#4a5568;--unknown-bg:#e8ecf1;--accent:#1f4e8c}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1b222b;--text:#e8edf3;
+--muted:#9aa6b5;--line:#2c3541;--ok:#56c58a;--ok-bg:#16301f;--warn:#e6b450;--warn-bg:#35290f;
+--fail:#ff8a80;--fail-bg:#3a1a18;--unknown:#aab4c2;--unknown-bg:#242c37;--accent:#7fb0ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+header{margin-bottom:20px}
+.kicker{margin:0;color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+h1{margin:.2rem 0 .3rem;font-size:1.7rem;line-height:1.2}
+h2{margin:0 0 .6rem;font-size:1.25rem}
+h3{margin:1.2rem 0 .5rem;font-size:1.05rem;color:var(--muted)}
+h4{margin:0 0 .15rem;font-size:1rem}
+.site{margin:0;font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.date{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.clair{border-left:6px solid var(--unknown)}
+.clair.good{border-left-color:var(--ok);background:var(--ok-bg)}
+.clair.caution{border-left-color:var(--warn);background:var(--warn-bg)}
+.clair.danger{border-left-color:var(--fail);background:var(--fail-bg)}
+.clair.unknown{background:var(--unknown-bg)}
+.headline{margin:.1rem 0 .5rem;font-size:1.25rem;font-weight:700}
+.clair ul{margin:.2rem 0 0;padding-left:1.2rem}
+.why{margin-top:.25rem !important;color:var(--muted);font-size:.93rem}
+section section{background:none;border:0;border-radius:0;padding:0;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.card{border-radius:12px;padding:12px;text-align:center;display:flex;flex-direction:column;font-weight:600}
+.card .number{font-size:1.8rem;line-height:1.1}
+.card.ok{background:var(--ok-bg);color:var(--ok)}
+.card.warning{background:var(--warn-bg);color:var(--warn)}
+.card.fail{background:var(--fail-bg);color:var(--fail)}
+.card.unknown{background:var(--unknown-bg);color:var(--unknown)}
+.items{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item p{margin:0;overflow-wrap:anywhere}
+.advice{margin-top:.3rem !important;color:var(--muted)}
+.badge{flex:0 0 7.5rem;text-align:center;border-radius:999px;padding:2px 8px;font-size:.82rem;font-weight:700}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warning{background:var(--warn-bg);color:var(--warn)}
+.badge.fail{background:var(--fail-bg);color:var(--fail)}
+.badge.unknown{background:var(--unknown-bg);color:var(--unknown)}
+.score{margin:0 0 .5rem}.big{font-size:2.4rem;font-weight:800;line-height:1}
+.level{margin-left:.6rem;font-weight:700}
+.risk.faible .level,.risk.faible .fill{color:var(--ok);background:none}
+.risk.moyen .level{color:var(--warn)}.risk.élevé .level{color:var(--fail)}
+.bar{height:12px;border-radius:999px;background:var(--unknown-bg);overflow:hidden;margin-bottom:.8rem}
+.fill{height:100%;background:var(--accent)}
+.risk.faible .fill{background:var(--ok)}.risk.moyen .fill{background:var(--warn)}
+.risk.élevé .fill{background:var(--fail)}
+.risk ul{margin:.2rem 0 .6rem;padding-left:1.2rem}
+.note{color:var(--muted);font-size:.9rem;margin:.3rem 0 0}
+footer{color:var(--muted);font-size:.85rem;margin-top:24px}
+@media (max-width:520px){.item{flex-direction:column;gap:6px}.badge{flex:none}}
+@media print{body{background:#fff;color:#000}section,.card{break-inside:avoid;border-color:#bbb}}
+</style>
+</head>
+<body><main><header><p class="kicker">WebGuard</p><h1>Analyse de fiabilité d'un site</h1><p class="site">paypa1.com</p><p class="date">Analyse du 10/12/2026 à 00:00</p></header><section class="clair caution"><h2>En clair</h2><p class="headline"><span aria-hidden="true">!</span> Soyez prudent : un signe inquiétant a été détecté.</p><ul><li>Le nom « paypa1.com » ressemble à « paypal.com » avec des lettres modifiées : imitation possible.</li><li>Avant de payer ou de saisir des informations, vérifiez l&#x27;adresse officielle du service par un autre moyen.</li><li>3 vérification(s) n&#x27;ont pas pu être faites : le résultat est incomplet.</li></ul></section><div class="cards"><div class="card ok"><span class="number">4</span><span>Conforme</span></div><div class="card warning"><span class="number">0</span><span>À améliorer</span></div><div class="card fail"><span class="number">1</span><span>Problème</span></div><div class="card unknown"><span class="number">3</span><span>Non vérifié</span></div></div><section><h2>Indice de risque de fraude</h2><div class="risk moyen"><p class="score"><span class="big">40</span> / 100 <span class="level">Niveau moyen</span></p><div class="bar" role="img" aria-label="Score 40 sur 100"><div class="fill" style="width:40%"></div></div><ul><li><strong>+40</strong> Le nom « paypa1.com » ressemble à « paypal.com » avec des lettres modifiées : imitation possible.</li></ul><p class="note">3 vérification(s) n'ont pas pu aboutir : le score peut être sous-estimé.</p><p class="note">Un score est un indice, pas une preuve : un site peut obtenir un bon score et être frauduleux, ou l'inverse.</p></div></section><section><h2>Points d'attention</h2><ul class="items"><li class="item fail"><span class="badge fail"><span aria-hidden="true">✖</span> Problème</span><div><h4>Imitation de marque</h4><p>Le nom « paypa1.com » ressemble à « paypal.com » avec des lettres modifiées : imitation possible.</p><p class="why"><strong>Pourquoi c'est important :</strong> Les arnaqueurs copient le nom d&#x27;une marque connue en changeant une lettre, pour tromper les visiteurs pressés.</p><p class="advice"><strong>Que faire :</strong> Ne saisissez aucune information personnelle ou bancaire avant d&#x27;avoir vérifié l&#x27;adresse officielle du service.</p></div></li></ul></section><section><h2>Détail des vérifications</h2><section><h3>Connexion sécurisée (HTTPS)</h3><ul class="items"><li class="item ok"><span class="badge ok"><span aria-hidden="true">✔</span> Conforme</span><div><h4>Renvoi vers la version sécurisée du site</h4><p>Redirection vers HTTPS (code 301).</p><p class="why"><strong>Pourquoi c'est important :</strong> Quand quelqu&#x27;un tape l&#x27;adresse sans le cadenas, le site doit le renvoyer vers la version sécurisée. Sinon la visite reste exposée.</p></div></li><li class="item unknown"><span class="badge unknown"><span aria-hidden="true">?</span> Non vérifié</span><div><h4>Connexion sécurisée (HTTPS)</h4><p>Délai dépassé lors de la connexion HTTPS.</p><p class="why"><strong>Pourquoi c'est important :</strong> HTTPS ferme l&#x27;enveloppe : sans lui, ce que tu envoies au site (mot de passe, carte bancaire) peut être lu en chemin.</p></div></li></ul></section><section><h3>Protections du site</h3><ul class="items"><li class="item unknown"><span class="badge unknown"><span aria-hidden="true">?</span> Non vérifié</span><div><h4>Consignes de sécurité du site (en-têtes)</h4><p>Impossible de récupérer la page (timed out).</p><p class="why"><strong>Pourquoi c'est important :</strong> Ce sont les consignes de sécurité que le site envoie à ton navigateur. Sans réponse du site, on ne peut pas les vérifier.</p></div></li></ul></section><section><h3>Identité et fiabilité de l'adresse</h3><ul class="items"><li class="item ok"><span class="badge ok"><span aria-hidden="true">✔</span> Conforme</span><div><h4>Existence du nom dans l&#x27;annuaire d&#x27;Internet (DNS)</h4><p>Le nom pointe vers 1 adresse(s) IP : 3.33.139.32.</p><p class="why"><strong>Pourquoi c'est important :</strong> Le DNS est l&#x27;annuaire d&#x27;Internet : il transforme le nom du site en adresse. Un nom absent de l&#x27;annuaire ne mène nulle part.</p></div></li><li class="item fail"><span class="badge fail"><span aria-hidden="true">✖</span> Problème</span><div><h4>Imitation de marque</h4><p>Le nom « paypa1.com » ressemble à « paypal.com » avec des lettres modifiées : imitation possible.</p><p class="why"><strong>Pourquoi c'est important :</strong> Les arnaqueurs copient le nom d&#x27;une marque connue en changeant une lettre, pour tromper les visiteurs pressés.</p><p class="advice"><strong>Que faire :</strong> Ne saisissez aucune information personnelle ou bancaire avant d&#x27;avoir vérifié l&#x27;adresse officielle du service.</p></div></li><li class="item ok"><span class="badge ok"><span aria-hidden="true">✔</span> Conforme</span><div><h4>Forme de l&#x27;adresse</h4><p>Forme d&#x27;adresse normale.</p><p class="why"><strong>Pourquoi c'est important :</strong> Certains trucs dans une adresse (un arobase, beaucoup de tirets) servent à cacher la vraie destination du lien.</p></div></li><li class="item unknown"><span class="badge unknown"><span aria-hidden="true">?</span> Non vérifié</span><div><h4>Parcours du lien (redirections)</h4><p>Impossible de suivre le lien (timed out).</p><p class="why"><strong>Pourquoi c'est important :</strong> Un lien peut t&#x27;envoyer d&#x27;un site à l&#x27;autre sans que tu le voies. Les arnaqueurs s&#x27;en servent pour cacher la destination finale.</p></div></li><li class="item ok"><span class="badge ok"><span aria-hidden="true">✔</span> Conforme</span><div><h4>Ancienneté du nom du site</h4><p>Domaine ancien : créé le 20/10/2000 (environ 26 ans).</p><p class="why"><strong>Pourquoi c'est important :</strong> Le nom d&#x27;un site est enregistré à une date précise. Les sites frauduleux utilisent souvent des noms créés très récemment.</p></div></li></ul></section></section><footer><p>Analyse passive : WebGuard consulte uniquement des informations publiques, comme le ferait un navigateur. Ce rapport est un outil d'aide, il ne remplace pas l'avis d'un professionnel de la sécurité.</p><p>Généré par WebGuard 0.1.0.</p></footer></main></body>
+</html>
