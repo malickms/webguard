@@ -130,6 +130,31 @@ internes (attaque dite SSRF). Protections en place :
 Le mode ligne de commande reste libre (on peut analyser un site de son propre réseau) :
 le garde-fou ne s'active que dans l'application web.
 
+## Mise en ligne (exemple : Render, offre gratuite)
+
+Sur Render : « New » puis « Web Service », choisir le dépôt GitHub, puis renseigner :
+
+| Champ | Valeur |
+|---|---|
+| Language | `Python 3` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `gunicorn wsgi:app --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:${PORT:-10000}` |
+| Instance Type | `Free` |
+| Health Check Path (options avancées) | `/health` |
+| Variable `WEBGUARD_TRUST_PROXY` | `1` |
+| Variable `WEBGUARD_SOURCE_URL` | `https://github.com/<pseudo>/webguard` |
+
+Points d'attention :
+
+- **Un seul processus** (`--workers 1`) : la limitation du nombre d'analyses est gardée en mémoire.
+  Avec plusieurs processus, chacun compterait de son côté.
+- **`WEBGUARD_TRUST_PROXY=1`** : derrière le proxy de l'hébergeur, l'adresse du visiteur est lue dans
+  `X-Forwarded-For` (dernière valeur, ajoutée par le proxy, donc non falsifiable). Sans cela, tous les
+  visiteurs auraient l'adresse du proxy et partageraient la même limite.
+- **Version de Python** fixée par le fichier `.python-version` (3.13), la version testée.
+- L'offre gratuite de Render met le service en veille après 15 minutes sans visite : le premier
+  chargement peut prendre environ une minute.
+
 ## Tests
 
 ```bash

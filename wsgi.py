@@ -1,7 +1,8 @@
 """Point d'entrée de la version web.
 
 En local :       flask --app wsgi run
-Hébergement :    gunicorn wsgi:app
+Hébergement :    gunicorn wsgi:app --workers 1 --threads 8
+                 (un seul processus : la limitation du débit est gardée en mémoire)
 
 Variables d'environnement (facultatives) :
     WEBGUARD_TRUST_PROXY=1     à mettre seulement derrière le proxy d'un hébergeur

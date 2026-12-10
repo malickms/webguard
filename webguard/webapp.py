@@ -64,6 +64,10 @@ class RateLimiter:
 
     Garde tout en mémoire. Si trop de clés différentes arrivent (attaque), on refuse les
     nouvelles plutôt que de laisser la mémoire grossir sans limite.
+
+    Attention : l'état n'est pas partagé entre processus. En production, lancer un SEUL
+    processus (gunicorn --workers 1, avec des threads), sinon chaque processus compterait
+    de son côté et la limite réelle serait multipliée.
     """
 
     def __init__(self, max_requests: int, window_seconds: float, max_keys: int = 10000):

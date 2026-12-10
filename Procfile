@@ -1,1 +1,1 @@
-web: gunicorn wsgi:app --workers 2 --threads 8 --timeout 60 --bind 0.0.0.0:${PORT:-8000}
+web: gunicorn wsgi:app --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:${PORT:-8000}
