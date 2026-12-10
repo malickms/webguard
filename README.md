@@ -1,5 +1,7 @@
 # WebGuard
 
+![Exemple de rapport](docs/rapport.png)
+
 Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usages prévus :
 
 - **Mode audit** : vérifier les bonnes pratiques de base d'un site (HTTPS, certificat, en-têtes de sécurité, cookies) et produire des recommandations claires, pour des commerces locaux.
