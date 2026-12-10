@@ -1,7 +1,5 @@
 # WebGuard
 
-![Exemple de rapport](docs/rapport.png)
-
 Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usages prévus :
 
 - **Mode audit** : vérifier les bonnes pratiques de base d'un site (HTTPS, certificat, en-têtes de sécurité, cookies) et produire des recommandations claires, pour des commerces locaux.
@@ -23,7 +21,7 @@ Outil Python d'**analyse passive de la sécurité d'un site web**, avec deux usa
 - [x] Détection d'imitation de marques (typosquatting) et d'adresses suspectes
 - [x] Score de risque de fraude de 0 à 100, avec les raisons détaillées
 - [x] Rapport HTML en français (autonome, imprimable, avec modes audit et anti-arnaque)
-- [ ] Interface web (Flask)
+- [x] Interface web (Flask) avec garde-fous de sécurité
 
 ## Installation
 
@@ -98,6 +96,40 @@ pas le risque d'arnaque. Les poids sont des choix d'ajustement, à affiner avec 
 les règles peuvent produire de fausses alertes (par exemple un site légitime au nom proche d'une
 marque). Le score aide à décider, il ne remplace pas le jugement.
 
+## Version web
+
+```bash
+pip install -r requirements.txt
+flask --app wsgi run
+```
+
+Ouvre ensuite http://127.0.0.1:5000 (dans GitHub Codespaces, l'onglet « Ports » propose un lien).
+On colle une adresse, on choisit « Ce site est-il fiable ? » ou « Mon site est-il bien protégé ? »,
+et le rapport « En clair » s'affiche dans le navigateur.
+
+Pour la mise en ligne : `gunicorn wsgi:app` (voir `Procfile`). Variables d'environnement facultatives :
+`WEBGUARD_TRUST_PROXY=1` (à activer seulement derrière le proxy d'un hébergeur) et
+`WEBGUARD_SOURCE_URL=https://...` (lien « Code source » en bas de page).
+
+### Sécurité de la version web
+
+Un site qui visite des adresses à la demande peut être détourné pour atteindre des machines
+internes (attaque dite SSRF). Protections en place :
+
+| Risque | Protection |
+|---|---|
+| Atteindre `localhost`, un réseau privé ou les secrets de l'hébergeur (`169.254.169.254`) | `netguard.py` : connexions uniquement vers des adresses IP publiques, ports 80 et 443 |
+| Redirection d'un site public vers une adresse interne | Chaque redirection passe par la même connexion contrôlée |
+| « DNS rebinding » (le nom change d'adresse entre le contrôle et la connexion) | Le nom est résolu une seule fois, puis on se connecte à l'adresse vérifiée |
+| Abus (analyses en masse) | Limite de 10 analyses par 10 minutes et par visiteur, 4 analyses simultanées |
+| Analyse qui ne finit jamais | Vérifications en parallèle, durée maximale de 25 secondes |
+| Falsification de l'adresse du visiteur | `X-Forwarded-For` ignoré sauf si `WEBGUARD_TRUST_PROXY=1` |
+| Injection dans les pages | Tout texte affiché est échappé, aucun script, politique CSP stricte |
+| Audit d'un site qui n'est pas le sien | Case de confirmation d'autorisation obligatoire |
+
+Le mode ligne de commande reste libre (on peut analyser un site de son propre réseau) :
+le garde-fou ne s'active que dans l'application web.
+
 ## Tests
 
 ```bash
@@ -113,16 +145,19 @@ webguard/
 ├── webguard/
 │   ├── cli.py            # ligne de commande, rapport texte, modes
 │   ├── report.py         # rapport HTML en français
+│   ├── webapp.py         # interface web (Flask)
+│   ├── netguard.py       # garde-fou réseau de la version web
 │   ├── ssl_check.py      # certificat et version TLS
 │   ├── headers_check.py  # en-têtes, cookies, redirection HTTPS
 │   ├── models.py         # classe Finding (résultat d'une vérification)
 │   └── utils.py          # normalisation d'URL
+├── wsgi.py               # point d'entrée de la version web
 └── tests/
 ```
 
 ## Feuille de route
 
-1. Interface web Flask (coller un lien, voir le rapport dans le navigateur)
+1. Mettre la démo en ligne et ajouter son lien au README
 2. Version anglaise de l'interface et du rapport
 3. Agrandir la liste de marques surveillées et affiner les poids du score avec des cas réels
 

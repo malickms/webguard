@@ -54,3 +54,14 @@ def test_json_output_contains_risk_and_findings(capsys):
         cli.main(["paypa1.com", "--json"])
     output = capsys.readouterr().out
     assert '"risk"' in output and '"findings"' in output and '"unverified": 1' in output
+
+
+def test_build_checks_depends_on_mode():
+    assert len(cli.build_checks("example.com", "arnaque")) == 7
+    assert len(cli.build_checks("example.com", "audit")) == 5
+
+
+def test_build_checks_returns_callables_that_use_current_check_functions():
+    with patch.object(cli, "check_dns", return_value=[Finding("Résolution DNS", "ok", "ok")]):
+        first = cli.build_checks("example.com", "audit")[0]
+        assert first()[0].check == "Résolution DNS"

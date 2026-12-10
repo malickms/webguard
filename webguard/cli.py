@@ -29,19 +29,30 @@ INCONCLUSIVE_ICON = "[?]   "  # la vérification n'a pas pu aboutir
 MODES = ("arnaque", "audit")
 
 
-def run_all_checks(url: str, mode: str = "arnaque") -> list:
-    """Exécute les vérifications du mode choisi."""
+def build_checks(url: str, mode: str = "arnaque") -> list:
+    """Liste des vérifications du mode choisi, chacune sous forme de fonction sans argument.
+
+    Séparée de l'exécution pour pouvoir les lancer l'une après l'autre (terminal)
+    ou en parallèle (site web). L'ordre de la liste est l'ordre du rapport.
+    """
     host = get_hostname(url)
+    checks = [lambda: check_dns(url)]
+    if mode == "arnaque":
+        checks.append(lambda: check_lookalike(url))
+    checks.append(lambda: check_redirect_chain(url))
+    checks.append(lambda: check_https_redirect(url))
+    checks.append(lambda: check_ssl(host))
+    checks.append(lambda: check_headers(url))
+    if mode == "arnaque":
+        checks.append(lambda: check_domain_age(url))
+    return checks
+
+
+def run_all_checks(url: str, mode: str = "arnaque") -> list:
+    """Exécute les vérifications du mode choisi, une par une."""
     findings = []
-    findings += check_dns(url)
-    if mode == "arnaque":
-        findings += check_lookalike(url)
-    findings += check_redirect_chain(url)
-    findings += check_https_redirect(url)
-    findings += check_ssl(host)
-    findings += check_headers(url)
-    if mode == "arnaque":
-        findings += check_domain_age(url)
+    for check in build_checks(url, mode):
+        findings += check()
     return findings
 
 

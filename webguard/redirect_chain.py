@@ -9,6 +9,7 @@ from urllib.parse import urljoin, urlparse
 
 from .headers_check import _fetch
 from .models import Finding
+from .netguard import UnknownHost, UnsafeTarget
 from .ssl_check import describe_verification_error
 from .utils import normalize_url
 
@@ -126,12 +127,36 @@ def follow_redirects(start_url: str, timeout: float = 8.0, max_hops: int = MAX_H
         url = urljoin(url, location)  # gère aussi les adresses relatives (/page)
 
 
+def _strip_credentials(url: str) -> str:
+    """Retire « identifiant@ » d'une adresse avant de la visiter.
+
+    Dans « https://paypal.com@evil.com/ », le vrai site est evil.com : l'identifiant
+    n'est qu'un leurre, et on ne doit pas l'envoyer au serveur.
+    """
+    parsed = urlparse(url)
+    if parsed.username is None and parsed.password is None:
+        return url
+    host = parsed.hostname or ""
+    if ":" in host:  # adresse IPv6
+        host = f"[{host}]"
+    netloc = host + (f":{parsed.port}" if parsed.port else "")
+    return parsed._replace(netloc=netloc).geturl()
+
+
 def check_redirect_chain(url: str, timeout: float = 8.0) -> list:
     """Suit le lien donné et décrit le parcours."""
-    start = normalize_url(url)
+    start = _strip_credentials(normalize_url(url))
     try:
         chain, problem = follow_redirects(start, timeout)
-    except urllib.error.URLError as exc:
+    except (urllib.error.URLError, UnsafeTarget) as exc:
+        blocked = exc if isinstance(exc, UnsafeTarget) else getattr(exc, "reason", None)
+        if isinstance(blocked, UnsafeTarget) and not isinstance(blocked, UnknownHost):
+            return [Finding(
+                CHECK, "warning",
+                "Le lien mène vers une adresse que l'analyse refuse de visiter "
+                "(réseau privé ou port inhabituel) : suivi arrêté.",
+                "Un site public qui renvoie vers une adresse interne est anormal : prudence.",
+            )]
         if isinstance(exc.reason, ssl.SSLCertVerificationError):
             return [describe_verification_error(exc.reason, check=CHECK)]
         return [Finding(CHECK, "warning", f"Impossible de suivre le lien ({exc.reason}).", inconclusive=True)]

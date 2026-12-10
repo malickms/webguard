@@ -286,3 +286,16 @@ def test_html_write_error_returns_two(tmp_path, capsys):
     with patch.object(cli, "run_all_checks", return_value=sample()):
         assert cli.main(["example.com", "--html", str(missing_folder)]) == 2
     assert "impossible d'écrire" in capsys.readouterr().err
+
+
+# --- version web : lien de retour --------------------------------------------
+
+def test_back_link_is_added_only_when_requested():
+    assert 'class="back"' not in page()
+    with_link = render_html("example.com", sample(), None, now=NOW, back_url="/")
+    assert '<a href="/">← Analyser un autre site</a>' in with_link
+
+
+def test_back_link_is_escaped():
+    text = render_html("example.com", sample(), None, now=NOW, back_url='/"><script>x</script>')
+    assert "<script>x</script>" not in text

@@ -2,9 +2,11 @@ import urllib.error
 from unittest.mock import patch
 
 from webguard import redirect_chain
+from webguard.netguard import UnknownHost, UnsafeTarget
 from webguard.redirect_chain import (
     analyze_redirect_chain,
     check_redirect_chain,
+    _strip_credentials,
     follow_redirects,
     same_site,
 )
@@ -136,3 +138,39 @@ def test_check_adds_https_when_missing():
     with patch.object(redirect_chain, "follow_redirects", spy):
         check_redirect_chain("a.com")
     assert seen["start"] == "https://a.com"
+
+
+# --- adresses refusées par le garde-fou, identifiants dans l'adresse -----------
+
+def test_redirect_to_internal_address_is_a_real_warning():
+    error = urllib.error.URLError(UnsafeTarget("adresse non publique refusée"))
+    with patch.object(redirect_chain, "follow_redirects", side_effect=error):
+        finding = check_redirect_chain("a.com")[0]
+    assert finding.status == "warning"
+    assert not finding.inconclusive          # c'est un indice sur le site, pas une panne
+    assert "refuse de visiter" in finding.message
+
+
+def test_redirect_to_unknown_name_is_only_inconclusive():
+    error = urllib.error.URLError(UnknownHost("nom introuvable"))
+    with patch.object(redirect_chain, "follow_redirects", side_effect=error):
+        finding = check_redirect_chain("a.com")[0]
+    assert finding.inconclusive
+
+
+def test_credentials_are_removed_before_visiting():
+    assert _strip_credentials("https://paypal.com@evil.com/login") == "https://evil.com/login"
+    assert _strip_credentials("https://u:p@a.com:443/x?y=1") == "https://a.com:443/x?y=1"
+    assert _strip_credentials("https://a.com/x") == "https://a.com/x"
+
+
+def test_check_visits_the_real_destination_not_the_decoy():
+    seen = {}
+
+    def spy(start, timeout):
+        seen["start"] = start
+        return [(start, 200)], None
+
+    with patch.object(redirect_chain, "follow_redirects", spy):
+        check_redirect_chain("https://paypal.com@evil.com/login")
+    assert seen["start"] == "https://evil.com/login"

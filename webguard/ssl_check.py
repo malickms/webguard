@@ -3,6 +3,7 @@ import socket
 import ssl
 from datetime import datetime, timezone
 
+from . import netguard
 from .models import Finding
 from .utils import make_ssl_context
 
@@ -82,11 +83,18 @@ def analyze_certificate(cert: dict, now=None) -> list:
     return findings
 
 
+def _open_socket(hostname: str, port: int, timeout: float):
+    """Connexion TCP. En mode web, uniquement vers une adresse publique vérifiée."""
+    if netguard.is_enabled():
+        return netguard.connect_public(hostname, port, timeout)
+    return socket.create_connection((hostname, port), timeout=timeout)
+
+
 def check_ssl(hostname: str, port: int = 443, timeout: float = 5.0) -> list:
     """Se connecte en TLS au serveur et analyse son certificat."""
     context = make_ssl_context()
     try:
-        with socket.create_connection((hostname, port), timeout=timeout) as sock:
+        with _open_socket(hostname, port, timeout) as sock:
             with context.wrap_socket(sock, server_hostname=hostname) as tls:
                 cert = tls.getpeercert()
                 version = tls.version()

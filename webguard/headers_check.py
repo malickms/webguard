@@ -6,6 +6,7 @@ import ssl
 import urllib.error
 import urllib.request
 
+from . import netguard
 from .models import Finding
 from .ssl_check import describe_verification_error
 from .utils import get_hostname, make_ssl_context
@@ -97,9 +98,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _fetch(url: str, timeout: float):
     """Retourne (code, objet headers). Gère les codes d'erreur HTTP sans lever."""
-    opener = urllib.request.build_opener(
-        _NoRedirect, urllib.request.HTTPSHandler(context=make_ssl_context())
-    )
+    context = make_ssl_context()
+    if netguard.is_enabled():
+        # Mode web : connexions limitées aux adresses publiques (voir netguard.py).
+        handlers = netguard.guarded_handlers(context)
+    else:
+        handlers = [urllib.request.HTTPSHandler(context=context)]
+    opener = urllib.request.build_opener(_NoRedirect, *handlers)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with opener.open(req, timeout=timeout) as resp:

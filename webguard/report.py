@@ -80,11 +80,11 @@ WHY = {
                               "Une carte « faite maison » n'est pas reconnue par les navigateurs.",
     "Version TLS": "C'est la solidité de l'enveloppe qui protège les échanges avec le site. "
                    "Les anciennes versions peuvent être ouvertes par un pirate.",
-    "Connexion HTTPS": "HTTPS ferme l'enveloppe : sans lui, ce que tu envoies au site "
+    "Connexion HTTPS": "HTTPS ferme l'enveloppe : sans lui, ce que vous envoyez au site "
                        "(mot de passe, carte bancaire) peut être lu en chemin.",
     "Redirection HTTP -> HTTPS": "Quand quelqu'un tape l'adresse sans le cadenas, le site doit le renvoyer "
                                  "vers la version sécurisée. Sinon la visite reste exposée.",
-    "En-têtes HTTP": "Ce sont les consignes de sécurité que le site envoie à ton navigateur. "
+    "En-têtes HTTP": "Ce sont les consignes de sécurité que le site envoie à votre navigateur. "
                      "Sans réponse du site, on ne peut pas les vérifier.",
     "strict-transport-security": "Cette consigne dit au navigateur de ne jamais utiliser la version "
                                  "non sécurisée du site, même si on le lui propose.",
@@ -93,8 +93,8 @@ WHY = {
     "x-content-type-options": "Empêche le navigateur de deviner la nature d'un fichier, "
                               "pour qu'un fichier piégé ne soit pas pris pour un programme.",
     "x-frame-options": "Empêche un autre site d'afficher celui-ci caché dans une page piégée, "
-                       "pour te faire cliquer sans le savoir.",
-    "referrer-policy": "Limite ce qui est transmis aux autres sites sur les pages que tu visites.",
+                       "pour vous faire cliquer sans le savoir.",
+    "referrer-policy": "Limite ce qui est transmis aux autres sites sur les pages que vous visitez.",
     "server": "Le site annonce quel logiciel il utilise et sa version. "
               "Cela aide un pirate à chercher les failles connues de cette version.",
     "x-powered-by": "Le site annonce la technologie qu'il utilise. "
@@ -105,13 +105,13 @@ WHY = {
                            "pour tromper les visiteurs pressés.",
     "Forme de l'adresse": "Certains trucs dans une adresse (un arobase, beaucoup de tirets) servent "
                           "à cacher la vraie destination du lien.",
-    "Chaîne de redirections": "Un lien peut t'envoyer d'un site à l'autre sans que tu le voies. "
+    "Chaîne de redirections": "Un lien peut vous envoyer d'un site à l'autre sans que vous le voyiez. "
                               "Les arnaqueurs s'en servent pour cacher la destination finale.",
     "Âge du domaine": "Le nom d'un site est enregistré à une date précise. "
                       "Les sites frauduleux utilisent souvent des noms créés très récemment.",
 }
-COOKIE_WHY = ("Un cookie est un petit fichier que le site garde dans ton navigateur "
-              "(par exemple pour te reconnaître une fois connecté). Mal protégé, il peut être volé.")
+COOKIE_WHY = ("Un cookie est un petit fichier que le site garde dans votre navigateur "
+              "(par exemple pour vous reconnaître une fois connecté). Mal protégé, il peut être volé.")
 
 
 def label_for(check: str) -> str:
@@ -255,8 +255,12 @@ def _clear_block(findings: list, risk) -> str:
     )
 
 
-def render_html(url: str, findings: list, risk=None, mode: str = "arnaque", now=None) -> str:
-    """Construit la page HTML complète du rapport."""
+def render_html(url: str, findings: list, risk=None, mode: str = "arnaque", now=None,
+                back_url=None) -> str:
+    """Construit la page HTML complète du rapport.
+
+    back_url : si fourni, ajoute un lien « Analyser un autre site » en haut (version web).
+    """
     now = now or datetime.now()
     host = get_hostname(url)
     title = TITLES.get(mode, TITLES["arnaque"])
@@ -286,8 +290,11 @@ def render_html(url: str, findings: list, risk=None, mode: str = "arnaque", now=
             )
     detail_html = "<section><h2>Détail des vérifications</h2>" + "".join(detail) + "</section>"
 
+    back = (f'<p class="back"><a href="{_e(back_url)}">← Analyser un autre site</a></p>'
+            if back_url else "")
     body = (
-        f"<header><p class=\"kicker\">WebGuard</p><h1>{title}</h1>"
+        back
+        + f"<header><p class=\"kicker\">WebGuard</p><h1>{title}</h1>"
         f'<p class="site">{_e(host)}</p>'
         f'<p class="date">Analyse du {now.strftime("%d/%m/%Y à %H:%M")}</p></header>'
         + _clear_block(findings, risk)
@@ -329,6 +336,7 @@ h4{margin:0 0 .15rem;font-size:1rem}
 .site{margin:0;font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
 .date{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
 section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.back{margin:0 0 12px}.back a{color:var(--accent);font-weight:600}
 .clair{border-left:6px solid var(--unknown)}
 .clair.good{border-left-color:var(--ok);background:var(--ok-bg)}
 .clair.caution{border-left-color:var(--warn);background:var(--warn-bg)}
